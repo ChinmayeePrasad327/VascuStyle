@@ -1,0 +1,17 @@
+# Paths are relative to this configuration file.
+data_root: ../data
+seed: 42
+ratios: {train: 0.70, val: 0.15, test: 0.15}
+near_duplicate_distance: 3
+resolutions: {classification: 224, segmentation: 512, gan: 256}
+preprocessing: {threshold: 12, clahe: false}
+datasets:
+  farfum_rop:
+    index: ../data/raw/farfum_rop/index.csv
+    label_map: {Normal: 0, Pre-Plus: 1, Plus: 2}
+  hvdropdb:
+    index: ../data/raw/hvdropdb/index.csv
+    label_map: {}
+  ridirp:
+    index: ../data/raw/ridirp/index.csv
+    label_map: {}

@@ -1,0 +1,16 @@
+# Development log
+
+## 2026-12-11
+### Phase 0 — Environment and repository
+
+The starter contained a README and a CSV validator. Initialized local Git on `main` with no remote and retained the legacy validator. Added the package layout, isolated environment, phase-specific dependencies, data configuration, and ignore rules for local datasets, secrets, and generated artifacts. Future model and application directories can be created with their implementation. Project license selection is pending.
+
+Verified Linux x86-64, Python 3.12.14, Git 2.56.1, three logical CPUs, approximately 9.7 GiB RAM, and approximately 7.5 GiB free workspace storage before installation. NVIDIA tooling and GPU device nodes were absent. The dependency installation and import tests passed on Python 3.12. PowerShell commands are documented in the README. PowerShell was unavailable in Cloud.
+
+### Phase 1 — Dataset auditing
+
+Implemented source-index adapters, structured audit and manifest commands, deterministic patient splits, exact duplicate detection and perceptual duplicate review, retinal crop and inverse geometry, and paired training augmentation. Tests use generated fixtures only.
+
+The local audit reported missing indices for FARFUM-RoP, HVDROPDB, and RIDIRP. There are no observed class or patient counts to report. Located the official FARFUM-RoP and RIDIRP collections and confirmed HVDROPDB V3 release metadata, including its published license and vessel annotation subset. Export layouts, individual annotations and endpoint compatibility remain unverified. No dataset payloads were downloaded and no training was run.
+
+Verification on Linux: 10 synthetic tests passed, Ruff passed, and pip reported no broken requirements. The default audit CLI wrote its report and returned status 1 because all three source indices were missing.

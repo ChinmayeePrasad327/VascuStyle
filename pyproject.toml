@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vascustyle-rop"
+version = "0.1.0"
+description = "Retinal image research pipeline for plus disease classification"
+requires-python = ">=3.11,<3.13"
+dependencies = ["Pillow==12.1.1", "numpy==2.3.5", "PyYAML==6.0.3"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2", "ruff==0.14.14"]
+contrast = ["opencv-python-headless==4.13.0.92"]
+
+[project.scripts]
+vascustyle-data = "vascustyle.data.cli:main"
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
