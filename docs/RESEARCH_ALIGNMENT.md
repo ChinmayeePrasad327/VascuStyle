@@ -73,9 +73,13 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 | X1 / P | Adapt Grad-CAM to spatial tokens | inference/gradcam | ReLU of gradient-weighted channels | Per scale, vascular, randomized weights | Correct native landmark, no padding, flag constant maps, no checkpoint changes |
 
 **Dependency for interpretation.** A1 fuses RGB scales. F2 fuses modalities. V3 refines spatial connectivity. A4 discriminates feature domains. G1 discriminates image appearance. Switching one on does not satisfy the others.
-D0 and D6 infrastructure lives in study.py. The review file is a local attestation, never a substitute for source verification.
-D0 source details are recorded in [FARFUM](FARFUM.md) and [HVDROPDB](HVDROPDB.md). An unsigned template is produced by scripts/review_study.py only on successful preparation.
-A1–A4 and RGB X1 → src/vascustyle/rgb.py, tests/test_rgb.py. Paired losses are project adaptations. Random maps can be constant.
-V1–V4 → src/vascustyle/vascular.py, tests/test_vascular.py. The patch refiner uses the ViG-Ti width and depth with a project decoder. See https://arxiv.org/abs/2206.00272.
-G1–G3 → src/vascustyle/gan.py, tests/test_gan.py. No classifier ingestion of generated samples is enabled.
-F1–F2 and D6 → fusion.py, study.py, experiment.py, scripts/compare_arms.py and tests/test_{study,experiment,compare}.py. Training uses original records only. Checkpoints are local and matched to reviewed data.
+
+## Implementation evidence
+
+- D0 and D6 infrastructure lives in study.py. The review file is a local attestation, never a substitute for source verification.
+- D0 source details are recorded in [FARFUM](FARFUM.md) and [HVDROPDB](HVDROPDB.md). An unsigned template is produced by scripts/review_study.py only on successful preparation.
+- A1–A4 and RGB X1 → src/vascustyle/rgb.py, tests/test_rgb.py. Paired losses are project adaptations. Random maps can be constant.
+- V1–V4 → src/vascustyle/vascular.py, tests/test_vascular.py. The patch refiner uses the ViG-Ti width and depth with a project decoder. See https://arxiv.org/abs/2206.00272.
+- G1–G3 → src/vascustyle/gan.py, tests/test_gan.py. No classifier ingestion of generated samples is enabled.
+- F1–F2 and D6 → fusion.py, study.py, experiment.py, scripts/compare_arms.py and tests/test_{study,experiment,compare}.py. Training uses original records only. Checkpoints are local and matched to reviewed data.
+- A2–A4, V1–V3, F1–F2 and G1 controls → configs/experiment.yaml, experiment.py and cycle_control.py. Both generators remain quarantined.

@@ -37,7 +37,8 @@ def test_replay_and_fusion(tmp_path, monkeypatch):
     real_build = exp.build
     monkeypatch.setattr(exp, "build", lambda arm, tiny=True: real_build(arm, tiny=True))
 
-    def sample(root, data, r):
+    def sample(root, data, r, augmentation_seed=None):
+        assert augmentation_seed is None or r.split == "train"
         mask = torch.zeros(1, 64, 64)
         mask[:, 10:54, 30:33] = 1
         return dict(
@@ -50,7 +51,11 @@ def test_replay_and_fusion(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(exp, "sample", sample)
-    for arm in ["resnet", "unet", "masked", "vig", "aligned", "reliability", "ungated", "fusion"]:
+    for arm in cfg["arms"]:
+        if arm in ("gan", "cycle"):
+            with pytest.raises(ValueError, match="derivative"):
+                exp.run(cfg, arm)
+            continue
         exp.run(cfg, arm)
         assert (tmp_path / arm / "best.pt").is_file()
     exp.run(cfg, "fusion", resume=True)

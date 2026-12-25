@@ -103,13 +103,23 @@ def read_study(cfg, required):
     return root, data, rows
 
 
-def sample(root, data, r):
+def sample(root, data, r, augmentation_seed=None):
+    from random import Random
+    from .data.augmentation import augment_training
     import torch
 
+    if augmentation_seed is not None and (
+        r.dataset_name != RGB or r.split != "train" or r.is_augmented
+    ):
+        raise ValueError("Only original classification training images can be augmented")
     path = resolve_path(root, r.image_path)
     out = {}
     for key, size in (("low", 224), ("high", 448), ("image", 512)):
         im, fov, geo = preprocess(path, size, **data["preprocessing"])
+        if augmentation_seed is not None:
+            im, (fov,) = augment_training(
+                im, split=r.split, rng=Random(augmentation_seed), masks=(fov,)
+            )
         out[key] = torch.from_numpy(
             normalize(im, "segmentation" if key == "image" else "classification")
         )

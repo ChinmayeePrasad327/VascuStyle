@@ -47,6 +47,11 @@ def test_review_and_input_integrity(tmp_path):
     if __import__("importlib.util").util.find_spec("torchvision"):
         batch = sample(root, data, rows[0])
         assert batch["high"].shape == (3, 448, 448)
+        train = next(r for r in rows if r.split == "train")
+        test = next(r for r in rows if r.split == "test")
+        assert (sample(root, data, train, 42)["low"] == sample(root, data, train, 42)["low"]).all()
+        with pytest.raises(ValueError, match="original classification"):
+            sample(root, data, test, 42)
     manifest = tmp_path / "manifest.csv"
     with manifest.open(newline="") as f:
         contents = list(csv.reader(f))

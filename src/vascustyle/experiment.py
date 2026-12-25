@@ -13,6 +13,7 @@ from torch.nn import functional as F
 import yaml
 
 from .fusion import Fusion, Reliability, quality
+from .cycle_control import build_control, cycle_step
 from .gan import Generator, Critic, gan_step
 from .rgb import RGB as Classifier
 from .study import (
@@ -27,9 +28,19 @@ from .study import (
 )
 from .vascular import UNet, ViG, cldice, topomask, segmentation_loss, topology_metrics
 
-SEG = ("unet", "masked", "vig")
-FUSED = ("ungated", "fusion")
+SEG = ("unet", "mask_only", "connectivity_only", "masked", "vig")
+FUSED = ("ungated", "constant", "shuffled", "fusion")
+PAIRED = {
+    "intermediate": (),
+    "detail": ("detail",),
+    "style": ("style",),
+    "aligned_no_domain": ("detail", "style"),
+    "aligned": ("detail", "style", "domain"),
+}
 DEPENDENCIES = {
+    "constant": ["aligned", "vig"],
+    "shuffled": ["aligned", "vig", "reliability"],
+    "vessel_only": ["vig"],
     "reliability": ["vig"],
     "vig": ["masked"],
     "fusion": ["aligned", "vig", "reliability"],
@@ -39,17 +50,23 @@ DEPENDENCIES = {
 
 
 def build(arm, tiny=False):
+    if arm == "cycle":
+        return build_control(tiny)
     modules = {}
-    if arm in {"resnet", "single", "dual", "aligned", *FUSED, "gan"}:
+    if arm in {"resnet", "single", "dual", "conventional", *PAIRED, *FUSED, "gan"}:
         modules["rgb"] = Classifier(arm if arm in ("resnet", "single") else "dual", tiny=tiny)
-    if arm in (*SEG, *FUSED, "gan", "reliability"):
+    if arm in (*SEG, *FUSED, "gan", "reliability", "vessel_only"):
         modules["masked"] = UNet(base=4 if tiny else 16)
-        if arm not in ("unet", "masked"):
+        if arm not in SEG or arm == "vig":
             modules["vig"] = ViG(dim=16, depth=1, grid=4, k=3, k_end=3) if tiny else ViG()
-    if arm in ("reliability", "fusion"):
+    if arm in ("reliability", "fusion", "shuffled"):
         modules["reliability"] = Reliability()
     if arm in FUSED:
         modules["fusion"] = Fusion()
+    if arm == "vessel_only":
+        modules["vascular_head"] = nn.Sequential(
+            Fusion().encoder, nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(128, 3)
+        )
     if arm == "gan":
         modules.update(generator=Generator(), critic=Critic())
     if not modules:
@@ -74,21 +91,26 @@ def estimate(model, x):
 
 
 def classify(model, x):
+    if "vascular_head" in model:
+        p = vessels(model, x["image"]).sigmoid() * x["image_fov"]
+        return model["vascular_head"](p)
     z, h = model["rgb"](x["low"], x["high"], x["low_fov"])
     if "fusion" not in model:
         return z
     p, q = estimate(model, x)
-    r = model["reliability"](q) if "reliability" in model else torch.ones_like(q[:, :1])
+    r = x.get("gate_override")
+    if r is None:
+        r = model["reliability"](q) if "reliability" in model else torch.ones_like(q[:, :1])
     return model["fusion"](z, h, p, r)
 
 
-def load_batch(rows, ctx):
+def load_batch(rows, ctx, augment=False):
     root, data, cfg = ctx
-    batch = [sample(root, data, r) for r in rows]
+    batch = [sample(root, data, r, random.getrandbits(64) if augment else None) for r in rows]
     return {k: torch.stack([b[k] for b in batch]).to(cfg["device"]) for k in batch[0]}
 
 
-def iterate(rows, ctx, shuffle=False):
+def iterate(rows, ctx, shuffle=False, augment=False):
     cfg = ctx[2]
     order = list(rows)
     if shuffle:
@@ -96,13 +118,33 @@ def iterate(rows, ctx, shuffle=False):
     n = cfg["batch"]
     for i in range(0, len(order), n):
         records = order[i : i + n]
-        yield records, load_batch(records, ctx)
+        yield records, load_batch(records, ctx, augment)
+
+
+def batches(arm, m, rows, ctx, shuffle=False):
+    """Shuffle gate values only inside this partition. No labels enter the permutation."""
+    gates = {}
+    if arm == "shuffled":
+        with torch.no_grad():
+            values = torch.cat([m["reliability"](estimate(m, x)[1]) for _, x in iterate(rows, ctx)])
+        order = list(range(len(rows)))
+        random.Random(ctx[2]["seed"]).shuffle(order)
+        # Rotate a random ordering so no image receives its own gate.
+        if len(order) < 2:
+            raise ValueError("Shuffling needs at least two images")
+        gates = {rows[i].image_id: values[j] for i, j in zip(order, order[1:] + order[:1])}
+    for records, x in iterate(rows, ctx, shuffle, augment=shuffle and arm == "conventional"):
+        if gates:
+            x["gate_override"] = torch.stack([gates[r.image_id] for r in records])
+        elif arm == "constant":
+            x["gate_override"] = x["image"].new_full((len(records), 1), 0.5)
+        yield records, x
 
 
 def train_step(arm, m, x, y, progress, cfg, ref=None):
     if arm in SEG:
         image = x["image"]
-        if arm == "masked":
+        if arm in ("masked", "mask_only"):
             image = torch.stack(
                 [topomask(a, b, progress) for a, b in zip(image.cpu(), x["mask"].cpu())]
             ).to(image.device)
@@ -111,9 +153,13 @@ def train_step(arm, m, x, y, progress, cfg, ref=None):
             logits,
             x["mask"],
             x["image_fov"],
-            connectivity=cfg["connectivity"] if arm == "masked" else 0,
+            connectivity=cfg["connectivity"] if arm in ("masked", "connectivity_only") else 0,
         )
-    if arm == "aligned":
+    if arm in PAIRED:
+        settings = cfg["alignment"].copy()
+        for term in ("detail", "style", "domain"):
+            if term not in PAIRED[arm]:
+                settings[term] = 0.0
         return m["rgb"].paired_loss(
             x["low"],
             x["high"],
@@ -122,7 +168,7 @@ def train_step(arm, m, x, y, progress, cfg, ref=None):
             ref["low"],
             ref["high"],
             ref["low_fov"],
-            **cfg["alignment"],
+            **settings,
         )
     return F.cross_entropy(classify(m, x), y)
 
@@ -174,7 +220,7 @@ def oof(rows, ctx, tiny=False):
 def evaluate(arm, m, rows, ctx, final=False):
     m.eval()
     predictions = []
-    for records, x in iterate(rows, ctx):
+    for records, x in batches(arm, m, rows, ctx):
         if arm in SEG or arm == "reliability":
             if arm == "reliability":
                 p, q = estimate(m, x)
@@ -254,7 +300,7 @@ def checkpoint(m, opts, arm, stamp, epoch, best):
     )
 
 
-def adversarial(m, opts, x, y, ref, records, refs):
+def adversarial(m, opts, x, y, ref, records, refs, weights):
     def teacher(image):
         mean = image.new_tensor([0.485, 0.456, 0.406])[None, :, None, None]
         std = image.new_tensor([0.229, 0.224, 0.225])[None, :, None, None]
@@ -277,23 +323,27 @@ def adversarial(m, opts, x, y, ref, records, refs):
         teacher,
         records,
         refs,
+        weights,
     )
 
 
 def run(cfg, arm, resume=False, test=False):
     if arm not in cfg["arms"] or cfg["batch"] < 1 or cfg["epochs"] < 3:
         raise ValueError("Unknown arm, invalid batch or insufficient masking schedule")
-    if test and arm == "gan":
+    generative = arm in ("cycle", "gan")
+    if test and generative:
         raise ValueError("GAN candidates require independent review")
     dataset = VESSEL if arm in (*SEG, "reliability") else RGB
-    required = {RGB, VESSEL} if arm in (*FUSED, "gan", "aligned") else {dataset}
+    required = (
+        {RGB, VESSEL} if arm in (*FUSED, "gan", "cycle", *PAIRED, "vessel_only") else {dataset}
+    )
     root, data, records = read_study(cfg, required)
     review = json.loads(Path(cfg["approval"]).read_text(encoding="utf8"))
-    if arm in ("aligned", *FUSED, "gan") and review.get("style_pairs_reviewed") is not True:
+    if arm in (*PAIRED, *FUSED, "gan", "cycle") and review.get("style_pairs_reviewed") is not True:
         raise ValueError("Cross-domain style eligibility has not been reviewed")
-    if arm in (*FUSED, "gan") and review.get("transfer_reviewed") is not True:
+    if arm in (*FUSED, "gan", "vessel_only") and review.get("transfer_reviewed") is not True:
         raise ValueError("Vessel transfer inspection required")
-    if arm == "gan" and review.get("gan_derivatives_authorized") is not True:
+    if generative and review.get("gan_derivatives_authorized") is not True:
         raise ValueError("Separate permission for derivative generation required")
     ctx = (root, data, cfg)
 
@@ -364,21 +414,23 @@ def run(cfg, arm, resume=False, test=False):
         if arm == "reliability":
             update(F.mse_loss(m["reliability"](features), targets), opts[0])
         else:
-            for rows, x in iterate(train, ctx, True):
+            for rows, x in batches(arm, m, train, ctx, True):
                 y = (
                     None
                     if dataset == VESSEL
                     else torch.tensor([r.normalized_label for r in rows], device=cfg["device"])
                 )
                 ref = None
-                if arm in ("aligned", "gan"):
+                if arm in PAIRED or generative:
                     refs = random.choices(select("train", VESSEL), k=len(rows))
                     ref = load_batch(refs, ctx)
-                if arm == "gan":
-                    report = adversarial(m, opts, x, y, ref, rows, refs)
+                if arm == "cycle":
+                    report = cycle_step(m, opts, x, ref, rows, refs, **cfg["cycle_weights"])
+                elif arm == "gan":
+                    report = adversarial(m, opts, x, y, ref, rows, refs, cfg["gan_weights"])
                 else:
                     update(train_step(arm, m, x, y, epoch / (cfg["epochs"] - 1), cfg, ref), opts[0])
-        if arm == "gan":
+        if generative:
             score = None
         else:
             score, report, _ = evaluate(arm, m, select("val"), ctx)
@@ -393,7 +445,7 @@ def run(cfg, arm, resume=False, test=False):
             print(
                 json.dumps(
                     dict(epoch=epoch, validation=report)
-                    if arm != "gan"
+                    if not generative
                     else dict(epoch=epoch, last_training_batch=report)
                 ),
                 file=f,

@@ -38,3 +38,7 @@ G1–G3. Tested one synthetic adversarial update, bounded edits, morphology fail
 ### Integrate patient out-of-fold reliability, training resume and paired evaluation
 
 D0, D6, F1–F2. The first combined run found an incorrect fixture factory signature. Fixed the fixture and verified 37 tests, including end-to-end temporary runs, model state and next-step replay, gate fallback, tie-aware ranking and paired resampling. One constant random map warning. No held-out study inference.
+
+### Add matched ablation arms and a quarantined CycleGAN comparison
+
+All 38 tests passed with one uninformative Grad-CAM warning. Ruff passed. Exercised the non-generative arms with generated records, separate GAN updates, and access rejection. Conventional augmentation shares seeds across views. No study model selection or test scoring performed.

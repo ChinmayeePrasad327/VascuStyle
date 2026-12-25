@@ -9,3 +9,4 @@
 | V1–V4 | U-Net, TopoMask, TV, ViG and topology evaluation | CPU fixtures | No | No | Infant linkage and mask verification |
 | G1–G3 | Experimental one-way GAN, morphology and review API | Synthetic update and quarantine | No | No | Permissions, tolerances and blinded reviews |
 | F1–F2 and D6 | Patient OOF regression, fusion, resume, metrics and paired ablations | Synthetic integration | No | No | Both cohorts and transfer review |
+| Ablation controls | Conventional, single-scale, paired losses, TV, masking, gates, cycle control | Generated fixtures | No | No | Reviewed cohorts and GPU |

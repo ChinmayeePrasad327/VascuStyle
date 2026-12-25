@@ -73,6 +73,17 @@ def test_bounded_native_edit_and_gan_update(pair):
         gan.structure_losses(fov * 0, fov * 0)
 
 
+def test_cycle_comparator(pair):
+    from vascustyle.cycle_control import build_control, cycle_step
+
+    m = build_control(tiny=True)
+    opts = [torch.optim.Adam(group.parameters()) for group in m.values()]
+    x = dict(image=torch.rand(1, 3, 32, 32), image_fov=torch.ones(1, 1, 32, 32))
+    loss = cycle_step(m, opts, x, x, [pair[0]], [pair[1]], size=32)
+    assert all(np.isfinite(v) for v in loss.values())
+    assert all(next(g.parameters()).grad is not None for g in m["generators"])
+
+
 def test_independent_morphology():
     x = np.zeros((48, 48), np.uint8)
     x[20, 4:-4] = 1

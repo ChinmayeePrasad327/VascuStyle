@@ -14,4 +14,8 @@ bootstrap: 1000
 alignment: {alpha: 0.5, detail: 0.1, style: 0.1, domain: 0.1}
 connectivity: 1.0
 threshold: 0.5
-arms: [resnet, single, dual, aligned, unet, masked, vig, reliability, ungated, fusion, gan]
+arms: [resnet, single, dual, conventional, intermediate, detail, style, aligned_no_domain, aligned,
+       unet, mask_only, connectivity_only, masked, vig, reliability, vessel_only,
+       ungated, constant, shuffled, fusion, cycle, gan]
+gan_weights: {map: 1.0, center: 1.0, turn: 1.0, width: 1.0, grade: 1.0, identity: 1.0, ref: 1.0}
+cycle_weights: {cycle: 10.0, identity: 5.0}
