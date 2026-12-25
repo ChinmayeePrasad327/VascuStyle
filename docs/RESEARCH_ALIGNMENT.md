@@ -76,3 +76,4 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 D0 and D6 infrastructure lives in study.py. The review file is a local attestation, never a substitute for source verification.
 D0 source details are recorded in [FARFUM](FARFUM.md) and [HVDROPDB](HVDROPDB.md). An unsigned template is produced by scripts/review_study.py only on successful preparation.
 A1–A4 and RGB X1 → src/vascustyle/rgb.py, tests/test_rgb.py. Paired losses are project adaptations. Random maps can be constant.
+V1–V4 → src/vascustyle/vascular.py, tests/test_vascular.py. The patch refiner uses the ViG-Ti width and depth with a project decoder. See https://arxiv.org/abs/2206.00272.

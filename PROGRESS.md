@@ -6,3 +6,4 @@
 | D0 and D6 | Review gates, folds, grouped summaries | Unit fixtures | N/A | No | Approved manifest |
 | Dataset converters | Metadata checks, reviewed local CSV, HVDROPDB inventory | 15 combined non-ML checks | No | No | FARFUM permission, HVDROPDB linkage and mask semantics |
 | A1–A4 and RGB X1 | ResNet, Swin, paired style and adversary | CPU fixtures, reversal, maps | No | No | FARFUM and style review |
+| V1–V4 | U-Net, TopoMask, TV, ViG and topology evaluation | CPU fixtures | No | No | Infant linkage and mask verification |

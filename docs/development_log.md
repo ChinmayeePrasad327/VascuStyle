@@ -26,3 +26,7 @@ Frozen at 775c022 on feature/app-evaluation. Added a common configuration, manif
 ### Implement ResNet and shared dual-scale Swin with alignment and spatial attribution
 
 A1–A4 and X1. Isolated torch 2.8.0+cpu and torchvision 0.23.0+cpu imports passed. Reversal test checks both encoder and discriminator. Initial exact floating-point assertion replaced with an absolute tolerance. Full integration suite passed 37 tests with a constant random Grad-CAM warning. No grade interpretation.
+
+### Implement topology masking, completion, ViG refinement and vessel quality checks
+
+V1–V4. Synthetic topology, graph freezing and segmentation gradients verified in the 37-test run. The HVDROPDB audit found 100 pairs with no infant IDs. Phase 1 preparation refused to publish a split. Retain all 100 as unassigned.
