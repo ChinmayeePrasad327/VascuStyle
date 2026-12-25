@@ -20,6 +20,16 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def preparation_stamp(cfg):
+    """Later branch approvals must not invalidate already trained prerequisites."""
+    review = json.loads(Path(cfg["approval"]).read_text(encoding="utf8"))
+    for key in ("style_pairs_reviewed", "gan_derivatives_authorized", "transfer_reviewed"):
+        review.pop(key, None)
+    result = {k: digest(cfg[k]) for k in ("manifest", "report", "data_config")}
+    result["approval"] = hashlib.sha256(json.dumps(review, sort_keys=True).encode()).hexdigest()
+    return result
+
+
 def read_study(cfg, required):
     config = Path(cfg["data_config"])
     data = yaml.safe_load(config.read_text(encoding="utf8"))
@@ -127,6 +137,19 @@ def patient_folds(rows, k, seed):
         )
 
 
+def ranking(y, values):
+    """Tie-aware ROC area and threshold-grouped average precision."""
+    order = np.argsort(-values)
+    end = np.flatnonzero(np.r_[np.diff(values[order]) != 0, True])
+    positives = y.sum()
+    if positives == 0 or positives == len(y):
+        return None, None
+    tp = np.cumsum(y[order])[end]
+    recall = np.r_[0.0, tp / positives]
+    fpr = np.r_[0.0, (end + 1 - tp) / (len(y) - positives)]
+    return float(np.trapezoid(recall, fpr)), float(np.sum(np.diff(recall) * tp / (end + 1)))
+
+
 def metrics(y, probs, patients, draws=0, seed=42):
     y = np.asarray(y)
     probs = np.asarray(probs)
@@ -150,11 +173,20 @@ def metrics(y, probs, patients, draws=0, seed=42):
 
     m = matrix(slice(None))
     tp = m.diagonal()
+    auc, ap = zip(*(ranking(y == i, probs[:, i]) for i in range(3)))
+    weights = np.subtract.outer(np.arange(3), np.arange(3)) ** 2
+    expected = np.outer(m.sum(1), m.sum(0)) / len(y)
     recall = tp / m.sum(1)
     confidence = probs.max(1)
     bins = np.minimum((confidence * 10).astype(int), 9)
     ece = sum(abs(((pred == y) - confidence)[bins == i].sum()) for i in range(10)) / len(y)
     result = dict(
+        support=m.sum(1).tolist(),
+        infants=len(np.unique(patients)),
+        auroc=list(auc),
+        average_precision=list(ap),
+        quadratic_kappa=float(1 - (weights * m).sum() / (weights * expected).sum()),
+        precision=[float(a / b) if b else None for a, b in zip(tp, m.sum(0))],
         macro_f1=score(m),
         confusion=m.tolist(),
         accuracy=float(tp.sum() / len(y)),

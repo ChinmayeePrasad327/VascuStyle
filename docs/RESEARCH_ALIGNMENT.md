@@ -78,3 +78,4 @@ D0 source details are recorded in [FARFUM](FARFUM.md) and [HVDROPDB](HVDROPDB.md
 A1–A4 and RGB X1 → src/vascustyle/rgb.py, tests/test_rgb.py. Paired losses are project adaptations. Random maps can be constant.
 V1–V4 → src/vascustyle/vascular.py, tests/test_vascular.py. The patch refiner uses the ViG-Ti width and depth with a project decoder. See https://arxiv.org/abs/2206.00272.
 G1–G3 → src/vascustyle/gan.py, tests/test_gan.py. No classifier ingestion of generated samples is enabled.
+F1–F2 and D6 → fusion.py, study.py, experiment.py, scripts/compare_arms.py and tests/test_{study,experiment,compare}.py. Training uses original records only. Checkpoints are local and matched to reviewed data.

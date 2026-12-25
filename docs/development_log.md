@@ -34,3 +34,7 @@ V1–V4. Synthetic topology, graph freezing and segmentation gradients verified 
 ### Implement bounded appearance GAN and independent structural review gates
 
 G1–G3. Tested one synthetic adversarial update, bounded edits, morphology failures and review rejection in the 37-test suite. No study candidates generated. Native admission remains quarantined.
+
+### Integrate patient out-of-fold reliability, training resume and paired evaluation
+
+D0, D6, F1–F2. The first combined run found an incorrect fixture factory signature. Fixed the fixture and verified 37 tests, including end-to-end temporary runs, model state and next-step replay, gate fallback, tie-aware ranking and paired resampling. One constant random map warning. No held-out study inference.

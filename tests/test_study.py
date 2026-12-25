@@ -8,6 +8,11 @@ def test_clustered():
     y = [0, 1, 2] * 6
     result = metrics(y, np.eye(3)[y], np.repeat(np.arange(6), 3), 200)
     assert result["macro_f1_ci95"] == [1, 1]
+    assert result["auroc"] == result["average_precision"] == [1, 1, 1]
+    assert result["quadratic_kappa"] == 1
+    ties = metrics(y, np.ones((18, 3)) / 3, np.arange(18))
+    assert ties["auroc"] == [0.5] * 3
+    assert ties["average_precision"] == pytest.approx([1 / 3] * 3)
     with pytest.raises(ValueError):
         metrics([1], [[0, 1, 0]], ["p"])
 

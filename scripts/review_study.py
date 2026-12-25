@@ -43,6 +43,9 @@ def create_review(cfg):
         pairings_verified=False,
         labels_verified=False,
     )
+    receipt.update(
+        style_pairs_reviewed=False, gan_derivatives_authorized=False, transfer_reviewed=False
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf8") as f:
         json.dump(receipt, f, indent=2)
