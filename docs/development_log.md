@@ -42,3 +42,7 @@ D0, D6, F1–F2. The first combined run found an incorrect fixture factory signa
 ### Add matched ablation arms and a quarantined CycleGAN comparison
 
 All 38 tests passed with one uninformative Grad-CAM warning. Ruff passed. Exercised the non-generative arms with generated records, separate GAN updates, and access rejection. Conventional augmentation shares seeds across views. No study model selection or test scoring performed.
+
+### Package local Grad-CAM viewer, full-shape smoke check and cloud runbook
+
+Verified a separate headless synthetic demonstration showing original, vessel estimate and three Grad-CAM panels with no scores. Production-size CPU inference using random weights verified 224/448 RGB, 512 vessel path and zero-gate bypass. The Tk window and GPU environment remain unverified. The final suite passed 38 tests including the 10 original tests. See RUNBOOK.md for replay and blocked research steps.

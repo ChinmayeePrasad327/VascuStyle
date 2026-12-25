@@ -53,3 +53,12 @@ A full two-paper comparison with out-of-fold fitting, graph refinement, GAN revi
 | Independent compatible external labels | Separately specified external endpoint only |
 
 A full-design report requires all approved A, V, F, G and X components or a documented amendment. Missing modules remain listed as missing even when the deadline passes.
+
+## Execution record after freeze
+
+Use [PROGRESS.md](../PROGRESS.md) for observed status and [the runbook](RUNBOOK.md) for CPU and GPU commands. The deadline does not override the following prerequisites.
+
+- FARFUM acquisition is on hold. Revisit the authorized local path after institutional clearance. HVDROPDB images remain unassigned pending an official crosswalk and mask review.
+- On authorized GPU infrastructure, fit original-only reference arms before transfer and fusion. Retain the review and run digests and document any hardware-specific determinism warnings.
+- Inspect transferred vessels and grade eligibility independently. Keep adversarial generations in quarantine. No externally validated endpoint, accepted synthetic cohort, trained study checkpoint or clinical performance estimate exists.
+- If release requirements cannot be met on 27 December, use 28 December for data reconciliation, independent replay and documentation. Do not lower acceptance gates.

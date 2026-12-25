@@ -2,7 +2,9 @@
 
 Reliability-Aware Vascular Feature Fusion and Structure-Preserving GAN Augmentation for Plus Disease Classification in Retinopathy of Prematurity.
 
-The research pipeline targets three classes: 0 Normal (no plus disease), 1 Pre-Plus, and 2 Plus. This is a research prototype. The current implementation covers the environment, dataset audit, patient grouping, and preprocessing.
+The research pipeline targets three classes: 0 Normal (no plus disease), 1 Pre-Plus, and 2 Plus. This is a research prototype. See [current evidence and blockers](PROGRESS.md), [frozen design](docs/ARCHITECTURE.md) and [reproduction instructions](docs/RUNBOOK.md). No clinical use or validated model is claimed.
+
+For the local synthetic demonstration after installing the ML environment, run `python -m vascustyle.demo --smoke`. Add `--headless` for a terminal check. No dataset or checkpoint is required. The viewer suppresses predictions from random weights.
 
 ## Setup on Windows
 
@@ -14,7 +16,7 @@ $projectPython = ".\.venv\Scripts\python.exe"
 & $projectPython -m pip install -r requirements.txt
 & $projectPython -m pip check
 & $projectPython -m ruff check .
-& $projectPython -m pytest -q
+& $projectPython -m pytest -q tests/test_data_splits.py tests/test_preprocessing.py
 ```
 
 On Linux, use `python3 -m venv .venv` and `.venv/bin/python` for each Python command.

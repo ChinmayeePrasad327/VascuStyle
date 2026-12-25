@@ -83,3 +83,4 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 - G1–G3 → src/vascustyle/gan.py, tests/test_gan.py. No classifier ingestion of generated samples is enabled.
 - F1–F2 and D6 → fusion.py, study.py, experiment.py, scripts/compare_arms.py and tests/test_{study,experiment,compare}.py. Training uses original records only. Checkpoints are local and matched to reviewed data.
 - A2–A4, V1–V3, F1–F2 and G1 controls → configs/experiment.yaml, experiment.py and cycle_control.py. Both generators remain quarantined.
+- X1 → demo.py and tests/test_demo.py. scripts/check_full_model.py checks production tensor shapes and exact RGB bypass. See [runbook](RUNBOOK.md).
