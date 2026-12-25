@@ -18,3 +18,7 @@ Verification on Linux: 10 synthetic tests passed, Ruff passed, and pip reported 
 ## 2026-12-25 — D1–D6 freeze and experiment infrastructure
 
 Frozen at 775c022 on feature/app-evaluation. Added a common configuration, manifest integrity and review checks, grouped folds and bootstrap summaries. Ruff passed. Baseline and study fixtures passed (12), with the optional fusion test skipped during CPU wheel installation. No clinical results.
+
+### D0 — ingestion
+
+15 Phase 1, source adapter and readiness tests passed. Ruff passed. FARFUM metadata reviewed without image or worksheet acquisition. The automatic approval review rejected the sensitive-data download attempt. The official HVDROPDB full release yielded a checksum-verified segmentation ZIP. Vessel image identifiers alone cannot support infant grouping. See the dataset-specific records.

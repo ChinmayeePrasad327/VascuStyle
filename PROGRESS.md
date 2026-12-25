@@ -4,3 +4,4 @@
 |---|---|---|---|---|---|
 | Phase 0/1 | Existing | 10 fixture tests | N/A | N/A | Real data review |
 | D0 and D6 | Review gates, folds, grouped summaries | Unit fixtures | N/A | No | Approved manifest |
+| Dataset converters | Metadata checks, reviewed local CSV, HVDROPDB inventory | 15 combined non-ML checks | No | No | FARFUM permission, HVDROPDB linkage and mask semantics |
