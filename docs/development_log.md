@@ -30,3 +30,7 @@ A1–A4 and X1. Isolated torch 2.8.0+cpu and torchvision 0.23.0+cpu imports pass
 ### Implement topology masking, completion, ViG refinement and vessel quality checks
 
 V1–V4. Synthetic topology, graph freezing and segmentation gradients verified in the 37-test run. The HVDROPDB audit found 100 pairs with no infant IDs. Phase 1 preparation refused to publish a split. Retain all 100 as unassigned.
+
+### Implement bounded appearance GAN and independent structural review gates
+
+G1–G3. Tested one synthetic adversarial update, bounded edits, morphology failures and review rejection in the 37-test suite. No study candidates generated. Native admission remains quarantined.

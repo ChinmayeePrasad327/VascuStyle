@@ -7,3 +7,4 @@
 | Dataset converters | Metadata checks, reviewed local CSV, HVDROPDB inventory | 15 combined non-ML checks | No | No | FARFUM permission, HVDROPDB linkage and mask semantics |
 | A1–A4 and RGB X1 | ResNet, Swin, paired style and adversary | CPU fixtures, reversal, maps | No | No | FARFUM and style review |
 | V1–V4 | U-Net, TopoMask, TV, ViG and topology evaluation | CPU fixtures | No | No | Infant linkage and mask verification |
+| G1–G3 | Experimental one-way GAN, morphology and review API | Synthetic update and quarantine | No | No | Permissions, tolerances and blinded reviews |
