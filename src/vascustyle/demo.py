@@ -40,6 +40,7 @@ def load(checkpoint=None):
         raise ValueError("Expected a real dual or fusion checkpoint")
     models = build(arm)
     models.load_state_dict(state["model"], strict=True)
+    models.export_preprocessing = state.get("preprocessing")
     return models.eval(), arm
 
 
@@ -205,6 +206,8 @@ def main(argv=None):
     torch.set_num_threads(1)
     torch.manual_seed(cfg["seed"])
     models, arm = load(args.checkpoint)
+    if getattr(models, "export_preprocessing", None) is not None:
+        settings = models.export_preprocessing
     with TemporaryDirectory() as temp:
         path = args.image
         if args.smoke:

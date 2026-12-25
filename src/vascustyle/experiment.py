@@ -15,6 +15,7 @@ import yaml
 from .fusion import Fusion, Reliability, quality
 from .cycle_control import build_control, cycle_step
 from .gan import Generator, Critic, gan_step
+from .precision import Accumulator, make_scaler
 from .rgb import RGB as Classifier
 from .study import (
     RGB,
@@ -85,8 +86,8 @@ def vessels(model, image):
 def estimate(model, x):
     image = x["image"]
     fov = x["image_fov"]
-    p = vessels(model, image).sigmoid() * fov
-    flip = vessels(model, image.flip(-1)).sigmoid().flip(-1) * fov
+    p = vessels(model, image).float().sigmoid() * fov
+    flip = vessels(model, image.flip(-1)).float().sigmoid().flip(-1) * fov
     return p, quality(p, flip, fov)
 
 
@@ -101,7 +102,8 @@ def classify(model, x):
     r = x.get("gate_override")
     if r is None:
         r = model["reliability"](q) if "reliability" in model else torch.ones_like(q[:, :1])
-    return model["fusion"](z, h, p, r)
+    # Gate controls may be float32 even when the RGB logits are float16.
+    return model["fusion"](z.float(), h, p, r.float())
 
 
 def load_batch(rows, ctx, augment=False):
@@ -148,7 +150,8 @@ def train_step(arm, m, x, y, progress, cfg, ref=None):
             image = torch.stack(
                 [topomask(a, b, progress) for a, b in zip(image.cpu(), x["mask"].cpu())]
             ).to(image.device)
-        logits = vessels(m, image)
+        # 512² valid-pixel counts exceed float16 range.
+        logits = vessels(m, image).float()
         return segmentation_loss(
             logits,
             x["mask"],
@@ -194,19 +197,20 @@ def oof(rows, ctx, tiny=False):
             m.eval().requires_grad_(False)
             m[key].train().requires_grad_(True)
             opt = torch.optim.AdamW(m[key].parameters(), lr=cfg["lr"])
+            scaler = make_scaler(cfg)
             for epoch in range(cfg["epochs"]):
-                for _, x in iterate(train, ctx, True):
-                    update(
-                        train_step(
+                step = Accumulator(opt, scaler, cfg, len(train))
+                for rows_batch, x in iterate(train, ctx, True):
+                    with step.autocast():
+                        loss = train_step(
                             arm,
                             m if arm == "vig" else {"masked": m["masked"]},
                             x,
                             None,
                             epoch / max(1, cfg["epochs"] - 1),
                             cfg,
-                        ),
-                        opt,
-                    )
+                        )
+                    step.backward(loss, len(rows_batch))
         m.eval()
         with torch.no_grad():
             for _, x in iterate(held, ctx):
@@ -271,7 +275,7 @@ def save(path, state):
     tmp.replace(path)
 
 
-def restore(path, arm, stamp, m, optimizers=None):
+def restore(path, arm, stamp, m, optimizers=None, scaler=None):
     state = torch.load(path, map_location="cpu", weights_only=True)
     if state["arm"] != arm or state["stamp"] != stamp:
         raise ValueError("Checkpoint belongs to another experiment")
@@ -279,6 +283,8 @@ def restore(path, arm, stamp, m, optimizers=None):
     if optimizers is not None:
         for opt, stored in zip(optimizers, state["optimizers"], strict=True):
             opt.load_state_dict(stored)
+        if scaler is not None and scaler.is_enabled():
+            scaler.load_state_dict(state["scaler"])
         torch.set_rng_state(state["rng"])
         random.setstate(state["random"])
         if state["cuda"]:
@@ -286,10 +292,11 @@ def restore(path, arm, stamp, m, optimizers=None):
     return state
 
 
-def checkpoint(m, opts, arm, stamp, epoch, best):
+def checkpoint(m, opts, arm, stamp, epoch, best, scaler=None):
     return dict(
         model=m.state_dict(),
         optimizers=[opt.state_dict() for opt in opts],
+        scaler=scaler.state_dict() if scaler is not None else {},
         arm=arm,
         stamp=stamp,
         epoch=epoch,
@@ -327,12 +334,10 @@ def adversarial(m, opts, x, y, ref, records, refs, weights):
     )
 
 
-def run(cfg, arm, resume=False, test=False):
+def ready(cfg, arm):
     if arm not in cfg["arms"] or cfg["batch"] < 1 or cfg["epochs"] < 3:
         raise ValueError("Unknown arm, invalid batch or insufficient masking schedule")
     generative = arm in ("cycle", "gan")
-    if test and generative:
-        raise ValueError("GAN candidates require independent review")
     dataset = VESSEL if arm in (*SEG, "reliability") else RGB
     required = (
         {RGB, VESSEL} if arm in (*FUSED, "gan", "cycle", *PAIRED, "vessel_only") else {dataset}
@@ -345,6 +350,16 @@ def run(cfg, arm, resume=False, test=False):
         raise ValueError("Vessel transfer inspection required")
     if generative and review.get("gan_derivatives_authorized") is not True:
         raise ValueError("Separate permission for derivative generation required")
+    return root, data, records, dataset
+
+
+def run(cfg, arm, resume=False, test=False, validation=False):
+    generative = arm in ("cycle", "gan")
+    if (test or validation) and generative:
+        raise ValueError("GAN candidates require independent review")
+    if sum((resume, test, validation)) > 1:
+        raise ValueError("Choose a single operation")
+    root, data, records, dataset = ready(cfg, arm)
     ctx = (root, data, cfg)
 
     def select(split, name=dataset):
@@ -377,13 +392,25 @@ def run(cfg, arm, resume=False, test=False):
         del prev
     stamp = dict(common=common, deps=deps)
     m.to(cfg["device"])
-    if test:
-        if (out / "test.json").exists():
+    if test or validation:
+        split = "test" if test else "validation"
+        target = out / f"{split}.json"
+        if test and target.exists():
             raise FileExistsError("Held-out evaluation already recorded")
-        restore(out / "best.pt", arm, stamp, m)
-        _, results, preds = evaluate(arm, m, select("test"), ctx, True)
-        with (out / "test.json").open("x") as f:
-            json.dump(dict(summary=results, predictions=preds), f, allow_nan=False)
+        best = restore(out / "best.pt", arm, stamp, m)
+        _, results, preds = evaluate(arm, m, select("test" if test else "val"), ctx, True)
+        payload = dict(
+            arm=arm,
+            split=split,
+            stamp=stamp,
+            epoch=best["epoch"],
+            checkpoint_sha256=digest(out / "best.pt"),
+            summary=results,
+            predictions=preds,
+        )
+        serialized = json.dumps(payload, allow_nan=False)
+        with target.open("x" if test else "w", encoding="utf8") as f:
+            f.write(serialized)
         print(results)
         return
     if not resume:
@@ -401,11 +428,18 @@ def run(cfg, arm, resume=False, test=False):
             )
     keys = [k for k, module in m.items() if any(p.requires_grad for p in module.parameters())]
     opts = [torch.optim.AdamW(m[k].parameters(), lr=cfg["lr"]) for k in keys]
+    supervised = not generative and arm != "reliability"
+    scaler = make_scaler(cfg, supervised=supervised)
+    policy = dict(
+        amp=scaler.is_enabled(),
+        accumulation=cfg.get("accumulation", 1) if supervised else 1,
+    )
+    print(arm, "optimizer settings", policy, flush=True)
     if arm == "reliability":
         features, targets = oof(train, ctx)
     start, best = 0, -float("inf")
     if resume:
-        last = restore(out / "last.pt", arm, stamp, m, opts)
+        last = restore(out / "last.pt", arm, stamp, m, opts, scaler)
         start, best = last["epoch"] + 1, last["best"]
         del last
     for epoch in range(start, cfg["epochs"]):
@@ -414,6 +448,8 @@ def run(cfg, arm, resume=False, test=False):
         if arm == "reliability":
             update(F.mse_loss(m["reliability"](features), targets), opts[0])
         else:
+            if supervised:
+                step = Accumulator(opts[0], scaler, cfg, len(train))
             for rows, x in batches(arm, m, train, ctx, True):
                 y = (
                     None
@@ -429,7 +465,9 @@ def run(cfg, arm, resume=False, test=False):
                 elif arm == "gan":
                     report = adversarial(m, opts, x, y, ref, rows, refs, cfg["gan_weights"])
                 else:
-                    update(train_step(arm, m, x, y, epoch / (cfg["epochs"] - 1), cfg, ref), opts[0])
+                    with step.autocast():
+                        loss = train_step(arm, m, x, y, epoch / (cfg["epochs"] - 1), cfg, ref)
+                    step.backward(loss, len(rows))
         if generative:
             score = None
         else:
@@ -437,16 +475,16 @@ def run(cfg, arm, resume=False, test=False):
         improved = score is not None and score > best
         if improved:
             best = score
-        state = checkpoint(m, opts, arm, stamp, epoch, best)
+        state = checkpoint(m, opts, arm, stamp, epoch, best, scaler)
         if improved:
             save(out / "best.pt", state)
         save(out / "last.pt", state)
         with (out / "history.jsonl").open("a") as f:
             print(
                 json.dumps(
-                    dict(epoch=epoch, validation=report)
+                    dict(epoch=epoch, validation=report, optimizer=policy)
                     if not generative
-                    else dict(epoch=epoch, last_training_batch=report)
+                    else dict(epoch=epoch, last_training_batch=report, optimizer=policy)
                 ),
                 file=f,
             )
@@ -461,6 +499,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true")
     mode.add_argument("--test", action="store_true")
+    mode.add_argument("--validation", action="store_true")
     args = parser.parse_args()
     cfg = yaml.safe_load(Path(args.config).read_text())
     if args.device:
@@ -471,7 +510,7 @@ def main():
     np.random.seed(cfg["seed"])
     # CUDA grid sampling and pooling can lack deterministic backward kernels.
     torch.use_deterministic_algorithms(True, warn_only=cfg["device"] == "cuda")
-    run(cfg, args.arm, args.resume, args.test)
+    run(cfg, args.arm, args.resume, args.test, args.validation)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+fixture_only: false
+device: cuda
+epochs: 30
+batch: 1
+accumulation: 8
+amp: true
+folds: 3
+bootstrap: 2000

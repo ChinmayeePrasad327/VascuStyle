@@ -1,5 +1,13 @@
 # Development log
 
+## 2026-12-25 — Colab training and real-data readiness
+
+Started on feature/app-evaluation at c3e63d4. The investigator confirmed the five-panel Tk smoke demonstration. Added a notebook with an isolated Python 3.12 environment, three profiles, reviewed Drive inputs, automatic baseline ordering, conditional advanced stages, private reports and minimal demo exports. The runner now supports sample-weighted accumulation, supervised CUDA mixed precision and scaler resume. The adversarial optimizers and final quality regression use FP32. A released test run requires an explicit list of approved checkpoint hashes.
+
+Local verification used Python 3.12.10, torch 2.8.0+cpu and torchvision 0.23.0+cpu. The full pytest invocation succeeded with 72 collected cases, including CPU accumulation, a mixed-dtype gate, resume, release, notebook, converter and report checks. A random-weight Grad-CAM test can report a constant map. Ruff and pip check passed. The standalone notebook smoke command ran 22 fixture tests and returned all five viewer panels with scores suppressed. Colab installation, Drive mounting and GPU execution remain unverified.
+
+The source recheck found no verified patient crosswalk. RetCam pairs require review and lossless conversion. The Neo masks have intermediate levels. FARFUM privacy and hosting authorization remain unresolved. No source images were downloaded or transformed during this sprint. No approved training manifest, real run, evaluation, or trained export was produced. See [data readiness](DATA_READINESS.md) and [Colab instructions](COLAB.md).
+
 ## 2026-12-11
 ### Phase 0 — Environment and repository
 

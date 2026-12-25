@@ -59,6 +59,11 @@ def test_replay_and_fusion(tmp_path, monkeypatch):
         exp.run(cfg, arm)
         assert (tmp_path / arm / "best.pt").is_file()
     exp.run(cfg, "fusion", resume=True)
+    exp.run(cfg, "fusion", validation=True)
+    evaluated = json.loads((tmp_path / "fusion" / "validation.json").read_text())
+    assert evaluated["split"] == "validation"
+    assert all("-val-" in p["image"] for p in evaluated["predictions"])
+    assert evaluated["checkpoint_sha256"] == exp.digest(tmp_path / "fusion" / "best.pt")
     exp.run(cfg, "fusion", test=True)
     assert len(json.loads((tmp_path / "fusion" / "test.json").read_text())["predictions"]) == 3
     with pytest.raises(FileExistsError):

@@ -1,5 +1,7 @@
 # VascuStyle-ROP
 
+Start with [VascuStyle_ROP_Training.ipynb](notebooks/VascuStyle_ROP_Training.ipynb) for the Colab workflow. Its default is an offline-data smoke test. See [GPU runbook](docs/COLAB.md) and [current dataset readiness](docs/DATA_READINESS.md) before selecting pilot or full. Real-data training remains blocked until a cohort passes the review gates.
+
 Reliability-Aware Vascular Feature Fusion and Structure-Preserving GAN Augmentation for Plus Disease Classification in Retinopathy of Prematurity.
 
 The research pipeline targets three classes: 0 Normal (no plus disease), 1 Pre-Plus, and 2 Plus. This is a research prototype. See [current evidence and blockers](PROGRESS.md), [frozen design](docs/ARCHITECTURE.md) and [reproduction instructions](docs/RUNBOOK.md). No clinical use or validated model is claimed.

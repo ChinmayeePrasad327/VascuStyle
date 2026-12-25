@@ -42,6 +42,7 @@ def create_review(cfg):
         duplicates_resolved=False,
         pairings_verified=False,
         labels_verified=False,
+        cloud_authorized=False,
     )
     receipt.update(
         style_pairs_reviewed=False, gan_derivatives_authorized=False, transfer_reviewed=False

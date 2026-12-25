@@ -84,3 +84,6 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 - F1–F2 and D6 → fusion.py, study.py, experiment.py, scripts/compare_arms.py and tests/test_{study,experiment,compare}.py. Training uses original records only. Checkpoints are local and matched to reviewed data.
 - A2–A4, V1–V3, F1–F2 and G1 controls → configs/experiment.yaml, experiment.py and cycle_control.py. Both generators remain quarantined.
 - X1 → demo.py and tests/test_demo.py. scripts/check_full_model.py checks production tensor shapes and exact RGB bypass. See [runbook](RUNBOOK.md).
+- D0 → scripts/convert_hv_binary.py and study.py enforce separate linkage, mask fidelity and cloud attestations. See [readiness evidence](DATA_READINESS.md).
+- D1–D6 → notebooks/VascuStyle_ROP_Training.ipynb calls colab.py and the shared experiment.py. precision.py handles supervised accumulation and AMP. GAN and reliability regression updates stay in FP32. The reference architectures are unchanged.
+- D6 and X1 → reports.py validates cohort order and run signatures, and colab.py strips training state before reloading dual/fusion exports through demo.py. See [Colab runbook](COLAB.md).

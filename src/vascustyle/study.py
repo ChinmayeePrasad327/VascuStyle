@@ -36,6 +36,8 @@ def read_study(cfg, required):
     root = (config.parent / data["data_root"]).resolve()
     audit = json.loads(Path(cfg["report"]).read_text(encoding="utf8"))
     approval = json.loads(Path(cfg["approval"]).read_text(encoding="utf8"))
+    if cfg.get("cloud") and approval.get("cloud_authorized") is not True:
+        raise ValueError("Cloud processing requires explicit authorization")
     for key in ("manifest", "report", "data_config"):
         if approval[key] != digest(cfg[key]):
             raise ValueError("Stale preparation: " + key)
@@ -60,6 +62,9 @@ def read_study(cfg, required):
             if name == "ridirp":
                 if d["split"] != "external":
                     raise ValueError("External leakage")
+                if d["image_hash"] in hashes:
+                    raise ValueError("Duplicate external image")
+                hashes.add(d["image_hash"])
                 continue
             if name not in (RGB, VESSEL) or d["is_augmented"] != "False" or d["parent_image_id"]:
                 raise ValueError("Only audited original records allowed")
@@ -92,6 +97,14 @@ def read_study(cfg, required):
                 and digest(resolve_path(root, r.mask_path)) != approval["masks"][r.image_id]
             ):
                 raise ValueError("Mask changed")
+            if name == VESSEL:
+                with Image.open(resolve_path(root, r.mask_path)) as mask:
+                    if (
+                        mask.size != (r.image_width, r.image_height)
+                        or mask.mode not in ("1", "L")
+                        or set(np.unique(mask)) not in ({0, 1}, {0, 255})
+                    ):
+                        raise ValueError("Require reviewed, aligned, binary single-channel masks")
             rows.append(r)
     for name in required:
         for split in ("train", "val", "test"):

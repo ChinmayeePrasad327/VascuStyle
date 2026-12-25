@@ -1,0 +1,8 @@
+fixture_only: true
+device: cpu
+epochs: 3
+batch: 1
+accumulation: 1
+amp: false
+folds: 2
+bootstrap: 100

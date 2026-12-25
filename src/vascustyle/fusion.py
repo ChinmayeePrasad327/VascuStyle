@@ -48,5 +48,6 @@ class Fusion(nn.Module):
             return z
         v = self.encoder(p[valid]).mean((2, 3))
         out = z.clone()
-        out[valid] = z[valid] + r[valid] * self.delta(torch.cat([h[valid], v], 1))
+        correction = r[valid] * self.delta(torch.cat([h[valid], v], 1))
+        out[valid] = z[valid] + correction.to(z.dtype)
         return out

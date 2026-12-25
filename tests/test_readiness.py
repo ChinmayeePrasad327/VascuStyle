@@ -42,6 +42,10 @@ def test_review_and_input_integrity(tmp_path):
         if receipt[key] is False:
             receipt[key] = True
     review.write_text(json.dumps(receipt))
+    review.write_text(json.dumps(dict(receipt, cloud_authorized=False)))
+    with pytest.raises(ValueError, match="Cloud"):
+        read_study(dict(cfg, cloud=True), {RGB})
+    review.write_text(json.dumps(receipt))
     root, data, rows = read_study(cfg, {RGB})
     assert len(rows) == 60
     if __import__("importlib.util").util.find_spec("torchvision"):
