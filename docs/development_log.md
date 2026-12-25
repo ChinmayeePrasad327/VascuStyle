@@ -22,3 +22,7 @@ Frozen at 775c022 on feature/app-evaluation. Added a common configuration, manif
 ### D0 — ingestion
 
 15 Phase 1, source adapter and readiness tests passed. Ruff passed. FARFUM metadata reviewed without image or worksheet acquisition. The automatic approval review rejected the sensitive-data download attempt. The official HVDROPDB full release yielded a checksum-verified segmentation ZIP. Vessel image identifiers alone cannot support infant grouping. See the dataset-specific records.
+
+### Implement ResNet and shared dual-scale Swin with alignment and spatial attribution
+
+A1–A4 and X1. Isolated torch 2.8.0+cpu and torchvision 0.23.0+cpu imports passed. Reversal test checks both encoder and discriminator. Initial exact floating-point assertion replaced with an absolute tolerance. Full integration suite passed 37 tests with a constant random Grad-CAM warning. No grade interpretation.

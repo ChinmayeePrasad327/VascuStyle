@@ -75,3 +75,4 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 **Dependency for interpretation.** A1 fuses RGB scales. F2 fuses modalities. V3 refines spatial connectivity. A4 discriminates feature domains. G1 discriminates image appearance. Switching one on does not satisfy the others.
 D0 and D6 infrastructure lives in study.py. The review file is a local attestation, never a substitute for source verification.
 D0 source details are recorded in [FARFUM](FARFUM.md) and [HVDROPDB](HVDROPDB.md). An unsigned template is produced by scripts/review_study.py only on successful preparation.
+A1–A4 and RGB X1 → src/vascustyle/rgb.py, tests/test_rgb.py. Paired losses are project adaptations. Random maps can be constant.
