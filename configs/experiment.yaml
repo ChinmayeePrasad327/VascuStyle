@@ -1,0 +1,17 @@
+seed: 42
+device: cpu
+threads: 1
+data_config: configs/data.yaml
+manifest: data/manifests/manifest.csv
+report: data/manifests/audit.json
+approval: data/manifests/review.json
+output: experiments
+epochs: 10
+batch: 1
+lr: 0.0002
+folds: 3
+bootstrap: 1000
+alignment: {alpha: 0.5, detail: 0.1, style: 0.1, domain: 0.1}
+connectivity: 1.0
+threshold: 0.5
+arms: [resnet, single, dual, aligned, unet, masked, vig, reliability, ungated, fusion, gan]

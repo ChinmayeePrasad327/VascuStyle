@@ -14,3 +14,7 @@ Implemented source-index adapters, structured audit and manifest commands, deter
 The local audit reported missing indices for FARFUM-RoP, HVDROPDB, and RIDIRP. There are no observed class or patient counts to report. Located the official FARFUM-RoP and RIDIRP collections and confirmed HVDROPDB V3 release metadata, including its published license and vessel annotation subset. Export layouts, individual annotations and endpoint compatibility remain unverified. No dataset payloads were downloaded and no training was run.
 
 Verification on Linux: 10 synthetic tests passed, Ruff passed, and pip reported no broken requirements. The default audit CLI wrote its report and returned status 1 because all three source indices were missing.
+
+## 2026-12-25 — D1–D6 freeze and experiment infrastructure
+
+Frozen at 775c022 on feature/app-evaluation. Added a common configuration, manifest integrity and review checks, grouped folds and bootstrap summaries. Ruff passed. Baseline and study fixtures passed (12), with the optional fusion test skipped during CPU wheel installation. No clinical results.

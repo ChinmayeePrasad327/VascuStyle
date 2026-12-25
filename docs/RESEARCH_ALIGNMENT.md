@@ -73,3 +73,4 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 | X1 / P | Adapt Grad-CAM to spatial tokens | inference/gradcam | ReLU of gradient-weighted channels | Per scale, vascular, randomized weights | Correct native landmark, no padding, flag constant maps, no checkpoint changes |
 
 **Dependency for interpretation.** A1 fuses RGB scales. F2 fuses modalities. V3 refines spatial connectivity. A4 discriminates feature domains. G1 discriminates image appearance. Switching one on does not satisfy the others.
+D0 and D6 infrastructure lives in study.py. The review file is a local attestation, never a substitute for source verification.
