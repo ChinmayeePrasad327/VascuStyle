@@ -1,5 +1,7 @@
 # VascuStyle-ROP
 
+See the [private simulated-tree benchmark](docs/PHANTOM.md) for CPU training without patient data and [Indian research review](docs/INDIA_RESEARCH.md) for the local academic pathway.
+
 Start with [VascuStyle_ROP_Training.ipynb](notebooks/VascuStyle_ROP_Training.ipynb) for the Colab workflow. Its default is an offline-data smoke test. See [GPU runbook](docs/COLAB.md) and [current dataset readiness](docs/DATA_READINESS.md) before selecting pilot or full. Real-data training remains blocked until a cohort passes the review gates.
 
 Reliability-Aware Vascular Feature Fusion and Structure-Preserving GAN Augmentation for Plus Disease Classification in Retinopathy of Prematurity.

@@ -54,3 +54,9 @@ All 38 tests passed with one uninformative Grad-CAM warning. Ruff passed. Exerci
 ### Package local Grad-CAM viewer, full-shape smoke check and cloud runbook
 
 Verified a separate headless synthetic demonstration showing original, vessel estimate and three Grad-CAM panels with no scores. Production-size CPU inference using random weights verified 224/448 RGB, 512 vessel path and zero-gate bypass. The Tk window and GPU environment remain unverified. The final suite passed 38 tests including the 10 original tests. See RUNBOOK.md for replay and blocked research steps.
+
+## 26 December 2026 · Nonhuman baseline and local eligibility
+
+The interrupted BCE-only trial had empty validation masks through epoch five. A separate BCE plus Dice run completed eight CPU epochs. A resume overlapped the original final epoch and repeated the synthetic check. Both printed identical metrics. Verified contiguous history, validation selection, checkpoint digest and all 12 embedded projection PNGs. Use one writer per run. Remaining topology errors preclude claims of perfect connectivity. No patient results.
+
+Python 3.12, Ruff clean, 75 tests passed with one constant Grad-CAM warning, five-panel headless CPU smoke passed. FARFUM awaits institutional review in India. HVDROPDB lacks verified infant mapping and Neo semantics. Cloud execution remains unverified. See [review draft](INDIA_RESEARCH.md).

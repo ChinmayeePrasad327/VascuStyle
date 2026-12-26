@@ -1,0 +1,11 @@
+# Separate, non-human engineering benchmark. No clinical data or grade targets.
+seed: 42
+size: 96
+train: 96
+val: 20
+test: 24
+epochs: 8
+batch: 4
+lr: 0.001
+threshold: 0.5
+dice_weight: 1.0

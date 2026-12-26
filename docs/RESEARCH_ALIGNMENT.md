@@ -87,3 +87,7 @@ IDs refer to [architecture sections](ARCHITECTURE.md). Paths are proposed under 
 - D0 → scripts/convert_hv_binary.py and study.py enforce separate linkage, mask fidelity and cloud attestations. See [readiness evidence](DATA_READINESS.md).
 - D1–D6 → notebooks/VascuStyle_ROP_Training.ipynb calls colab.py and the shared experiment.py. precision.py handles supervised accumulation and AMP. GAN and reliability regression updates stay in FP32. The reference architectures are unchanged.
 - D6 and X1 → reports.py validates cohort order and run signatures, and colab.py strips training state before reloading dual/fusion exports through demo.py. See [Colab runbook](COLAB.md).
+
+## Auxiliary engineering check
+
+[Procedural training and VascuSynth projections](PHANTOM.md) exercise the baseline U-Net and topology metrics only. Exclude these artifacts from all clinical arms and ablations. D1–D6 remain unchanged.

@@ -1,6 +1,6 @@
 # FARFUM-RoP access record and later local ingestion
 
-**25 December 2026 · D0 · acquisition blocked pending verification.** No project authorization for image or label acquisition, training, GAN derivatives or redistribution is recorded. The script has no download or archive extraction mode. No real FARFUM samples have been indexed, trained on or evaluated here.
+**D0 · Local acquisition awaits an ethics determination.** The registered CC BY 4.0 terms cover licensed copying and adaptation. No further copyright request is required. See [scope and local review](INDIA_RESEARCH.md) for the importer attestations. The script has no download or archive extraction mode. No real FARFUM samples have been indexed, trained on or evaluated here.
 
 ## Evidence inspected
 
